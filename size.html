@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>幾坪要買多大的冷氣？坪數和 kW 對照表｜冷氣省電比一比</title>
+<meta name="description" content="3 到 20 坪各需要幾 kW 的冷房能力，一般房間和頂樓西曬分開列。輸入坪數，馬上看能源署登錄的機型裡有幾款適合、最常見的是哪幾種規格。">
+<link rel="canonical" href="https://sseeaann119-commits.github.io/aircon-compare/size.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="冷氣省電比一比">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="幾坪要買多大的冷氣？坪數和 kW 對照表｜冷氣省電比一比">
+<meta property="og:description" content="3 到 20 坪各需要幾 kW 的冷房能力，一般房間和頂樓西曬分開列。輸入坪數，馬上看能源署登錄的機型裡有幾款適合、最常見的是哪幾種規格。">
+<meta property="og:url" content="https://sseeaann119-commits.github.io/aircon-compare/size.html">
+<meta property="og:image" content="https://sseeaann119-commits.github.io/aircon-compare/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"冷氣省電比一比","item":"https://sseeaann119-commits.github.io/aircon-compare/"},{"@type":"ListItem","position":2,"name":"幾坪要買多大的冷氣","item":"https://sseeaann119-commits.github.io/aircon-compare/size.html"}]}</script>
+</head>
+<body>
+<header><div class="inner">
+  <a class="home" href="./">冷氣省電比一比</a>
+  <h1>幾坪要買多大的冷氣？</h1>
+  <p>冷氣大小看「冷房能力」幾 kW。用台電的粗估方式，從坪數換算。</p>
+  <nav class="nav" aria-label="主選單"><a href="./">機型比較</a><a href="size.html" aria-current="page">幾坪買多大</a><a href="hourly-cost.html">開一小時多少錢</a><a href="grade-savings.html">1 級省多少</a><a href="brands.html">各品牌最省電</a></nav>
+</div></header>
+<main>
+  <div id="error"></div>
+  <div class="warn" id="stale" style="display:none"></div>
+  <section class="card">
+    <h2>輸入坪數，換算需要的冷房能力</h2>
+    <div class="form">
+      <label><span>房間坪數</span><input type="number" id="ping" min="1" max="200" step="0.5"></label>
+      <label class="check"><input type="checkbox" id="hot">頂樓或西曬</label>
+    </div>
+    <p class="big" id="needLine" style="margin-top:12px"></p>
+    <p id="statLine"></p>
+    <div class="actions"><a id="goHome" href="./">看這些機型的電費排行</a></div>
+  </section>
+
+  <section class="card">
+    <h2>反過來算：這台冷氣適合幾坪？</h2>
+    <div class="form">
+      <label><span>能源效率標示上的冷房能力（kW）</span><input type="number" id="kw" min="1" max="30" step="0.1" value="4.1"></label>
+    </div>
+    <p class="big" id="pingLine" style="margin-top:12px"></p>
+  </section>
+
+  <section class="card">
+    <h2>坪數和冷房能力對照表</h2>
+    <div class="tablewrap">
+      <table class="plain">
+        <thead><tr><th>房間坪數</th><th class="num">一般房間</th><th class="num">頂樓或西曬</th></tr></thead>
+        <tbody>
+          <tr data-ping="3"><td>3 坪</td><td class="num">1.6 kW</td><td class="num">1.7 kW</td></tr>
+          <tr data-ping="4"><td>4 坪</td><td class="num">2.1 kW</td><td class="num">2.3 kW</td></tr>
+          <tr data-ping="5"><td>5 坪</td><td class="num">2.6 kW</td><td class="num">2.9 kW</td></tr>
+          <tr data-ping="6"><td>6 坪</td><td class="num">3.1 kW</td><td class="num">3.5 kW</td></tr>
+          <tr data-ping="7"><td>7 坪</td><td class="num">3.6 kW</td><td class="num">4.1 kW</td></tr>
+          <tr data-ping="8"><td>8 坪</td><td class="num">4.2 kW</td><td class="num">4.6 kW</td></tr>
+          <tr data-ping="9"><td>9 坪</td><td class="num">4.7 kW</td><td class="num">5.2 kW</td></tr>
+          <tr data-ping="10"><td>10 坪</td><td class="num">5.2 kW</td><td class="num">5.8 kW</td></tr>
+          <tr data-ping="12"><td>12 坪</td><td class="num">6.2 kW</td><td class="num">7.0 kW</td></tr>
+          <tr data-ping="15"><td>15 坪</td><td class="num">7.8 kW</td><td class="num">8.7 kW</td></tr>
+          <tr data-ping="20"><td>20 坪</td><td class="num">10.4 kW</td><td class="num">11.6 kW</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:8px">算法：一般房間每坪 0.52 kW，頂樓或西曬每坪 0.58 kW，四捨五入到小數一位。</p>
+  </section>
+
+  <section class="card">
+    <h2>這個對照表怎麼來的</h2>
+    <p>台電的粗估方式是：一般情況下每坪需要 450 kcal/h 的冷氣能力，而 1 kW 等於 860 kcal/h，所以每坪大約 0.52 kW（450 ÷ 860）。如果是西曬或頂樓的房間，提高到每坪 500 kcal/h，大約 0.58 kW。台電舉的例子是：標示冷房能力 4.1 kW 的冷氣，粗估適用約 7.88 坪（4.1 ÷ 0.52）。出處是<a href="https://www.taipower.com.tw/1136/1149/2273/3157/normalPost" target="_blank" rel="noopener">台電的冷氣節電說明</a>（2026-12-19 查）。</p>
+    <h3>買太小或太大會怎樣</h3>
+    <p>冷房能力不夠，壓縮機會一直全力運轉，不但不涼，也比較耗電、比較傷機器。所以本站列機型時，下限就是算出來的需要值；上限則抓到需要值的 1.35 倍，這個上限是本站自己訂的，不是官方規定，用意是不要列出大太多的機型。</p>
+    <h3>坪數只是粗估</h3>
+    <p>台電也提醒，用坪數推算只是粗估，還要考慮隔熱好不好、室內有多少會發熱的東西。挑高的房間、大面玻璃窗、開放式廚房、常常很多人的客廳，都可能需要再大一點。最保險的做法是請安裝師傅到現場看過再決定。</p>
+    <h3>冷氣的「噸」是什麼</h3>
+    <p>有些店家習慣講幾噸。台電另一個粗估方式是「坪數 × 0.15」就是需要的冷凍噸數，例如 10 坪約 1.5 噸。不過能源效率標示上寫的是 kW，各家對「噸」的算法也不完全一樣，比較機型時看 kW 最不會搞混。</p>
+  </section>
+
+  <section class="card">
+    <h2>其他小工具</h2>
+    <ul class="links">
+      <li><a href="./">機型比較：依坪數列出機型，並排比較每年電費</a></li>
+      <li><a href="hourly-cost.html">冷氣開一小時多少錢</a></li>
+      <li><a href="grade-savings.html">1 級和 5 級冷氣一年差多少電費</a></li>
+      <li><a href="brands.html">各品牌最省電的冷氣是哪一款</a></li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <p>資料來源：經濟部能源署 <span id="dataYear">2026</span>「<a href="https://data.gov.tw/dataset/16451" target="_blank" rel="noopener">無風管空氣調節機能源效率分級標示登錄資訊</a>」<span id="dataDate"></span>。此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。政府資料開放授權條款：<a href="https://data.gov.tw/license" target="_blank" rel="noopener">https://data.gov.tw/license</a>。<span id="dataCount"></span></p>
+  <p>本站不是政府機關，也不代表任何廠商。資料經本站整理加工，不代表經濟部能源署的立場。明顯填錯的資料（例如耗電功率單位錯誤）已排除不顯示。本站的度數和電費都是估算，購買前請以產品上的能源效率標示和廠商公告為準。</p>
+  <p>品牌名稱是本站依登錄公司名稱整理的，政府資料只有公司全名，可能有誤。發現錯誤請到<a href="https://github.com/sseeaann119-commits/aircon-compare/issues" target="_blank" rel="noopener">這裡回報</a>。</p>
+  <p id="privacy">隱私：你輸入的坪數和習慣只在你自己的瀏覽器裡計算，不會傳給本站。為了下次不用重填，這些條件會記在你這台裝置的瀏覽器裡。「分享連結」會把條件放在網址裡，拿到連結的人看得到。本站在你同意後才會用 Google Analytics 統計來訪人數，它會使用 Cookie；不同意也能正常使用。</p>
+</footer>
+<div id="consent">
+  本站想用 Google Analytics 統計有多少人來訪，它會在你的瀏覽器存放 Cookie。你可以選擇不同意，網站功能完全一樣。
+  <div><button type="button" id="consentYes">同意</button><button type="button" id="consentNo">不同意</button></div>
+</div>
+
+<script src="data.js"></script>
+<script src="calc.js"></script>
+<script src="site.js"></script>
+<script>
+(function () {
+  if (!Site.ok) return;
+  const { $, D, fmt } = Site;
+  Site.fillInputs(Site.load().state);
+
+  function render() {
+    const ping = Number($('ping').value), hot = $('hot').checked;
+    $('statLine').textContent = '';
+    $('goHome').style.display = 'none';
+    if (!Calc.validPing(ping)) { $('needLine').textContent = `請填上大於 0 的坪數（最多 ${Calc.MAX_PING}）。`; return; }
+    Site.remember({ ping, hot });
+    const need = Calc.neededKw(ping, hot);
+    $('needLine').textContent = '';
+    $('needLine').append(`${ping} 坪的${hot ? '頂樓或西曬' : '一般'}房間，大約需要 `,
+      Object.assign(document.createElement('b'), { textContent: need.toFixed(1) + ' kW' }),
+      ` 的冷房能力。本站會列出 ${Calc.fitRangeText(need)} 之間的機型。`);
+    if (Site.splitIdx < 0) { $('statLine').textContent = '目前的資料裡找不到「' + Site.SPLIT_NAME + '」這個種類，無法統計款數。'; return; }
+    const list = D.rows.filter((r) => r[6] === Site.splitIdx && Calc.fitsRoom(r[4], need));
+    if (list.length === 0) { $('statLine').textContent = '能源署登錄的一對一分離式冷氣裡，沒有落在這個範圍的機型。'; return; }
+    const count = {};
+    list.forEach((r) => { count[r[4]] = (count[r[4]] || 0) + 1; });
+    const top = Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 3)
+      .map((kw) => `${Number(kw).toFixed(1)} kW（${count[kw]} 款）`).join('、');
+    $('statLine').textContent = `能源署登錄的一對一分離式冷氣裡，這個範圍有 ${fmt(list.length)} 款，其中 1 級能效 ${fmt(list.filter((r) => r[3] === 1).length)} 款。最常見的規格是 ${top}。`;
+    $('goHome').style.display = '';
+    $('goHome').href = Site.homeLink({ ping, hot, type: Site.SPLIT_NAME, brand: 'all', g1only: false });
+  }
+
+  function renderKw() {
+    const kw = Number($('kw').value);
+    if (!(kw > 0)) { $('pingLine').textContent = '請填上大於 0 的冷房能力。'; return; }
+    $('pingLine').textContent = '';
+    $('pingLine').append(`${kw} kW 的冷氣，粗估適合一般房間約 `,
+      Object.assign(document.createElement('b'), { textContent: (kw / Calc.neededKw(1, false)).toFixed(1) + ' 坪' }),
+      ` 以內，頂樓或西曬約 `,
+      Object.assign(document.createElement('b'), { textContent: (kw / Calc.neededKw(1, true)).toFixed(1) + ' 坪' }), ' 以內。');
+  }
+
+  ['ping', 'hot'].forEach((id) => $(id).addEventListener('input', render));
+  $('kw').addEventListener('input', renderKw);
+  render();
+  renderKw();
+  Site.initCommon();
+})();
+</script>
+</body>
+</html>

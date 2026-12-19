@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冷氣開一小時多少錢？依坪數和能效等級試算｜冷氣省電比一比</title>
+<meta name="description" content="輸入坪數、能效等級和你家的電價級距，估算冷氣平均開一小時幾度電、多少錢，開一整晚、開一個月又是多少。用能源署登錄機型的實際數字來算。">
+<link rel="canonical" href="https://sseeaann119-commits.github.io/aircon-compare/hourly-cost.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="冷氣省電比一比">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="冷氣開一小時多少錢？依坪數和能效等級試算｜冷氣省電比一比">
+<meta property="og:description" content="輸入坪數、能效等級和你家的電價級距，估算冷氣平均開一小時幾度電、多少錢，開一整晚、開一個月又是多少。用能源署登錄機型的實際數字來算。">
+<meta property="og:url" content="https://sseeaann119-commits.github.io/aircon-compare/hourly-cost.html">
+<meta property="og:image" content="https://sseeaann119-commits.github.io/aircon-compare/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"冷氣省電比一比","item":"https://sseeaann119-commits.github.io/aircon-compare/"},{"@type":"ListItem","position":2,"name":"冷氣開一小時多少錢","item":"https://sseeaann119-commits.github.io/aircon-compare/hourly-cost.html"}]}</script>
+</head>
+<body>
+<header><div class="inner">
+  <a class="home" href="./">冷氣省電比一比</a>
+  <h1>冷氣開一小時多少錢？</h1>
+  <p>依坪數、能效等級和電價級距，估算開一小時、一整晚、一個月的電費。</p>
+  <nav class="nav" aria-label="主選單"><a href="./">機型比較</a><a href="size.html">幾坪買多大</a><a href="hourly-cost.html" aria-current="page">開一小時多少錢</a><a href="grade-savings.html">1 級省多少</a><a href="brands.html">各品牌最省電</a></nav>
+</div></header>
+<main>
+  <div id="error"></div>
+  <div class="warn" id="stale" style="display:none"></div>
+  <div class="warn">這裡算的是整個冷氣季平均下來的估計值，不是實際帳單。剛開機、天氣很熱時會比平均耗電，房間涼了之後會比平均省。</div>
+
+  <section class="card">
+    <h2>你的房間和冷氣</h2>
+    <div class="form">
+      <label><span>房間坪數</span><input type="number" id="ping" min="1" max="200" step="0.5"></label>
+      <label class="check"><input type="checkbox" id="hot">頂樓或西曬</label>
+      <label><span>冷氣的能效等級</span>
+        <select id="grade">
+          <option value="1">1 級（最省電）</option><option value="2">2 級</option><option value="3">3 級</option><option value="4">4 級</option><option value="5">5 級</option>
+        </select>
+      </label>
+      <label><span>每天開幾小時</span><input type="number" id="hours" min="1" max="24" step="1"></label>
+      <label><span>你家夏天每月用電量（決定每度電價）</span><select id="price"></select></label>
+      <label><span>月份</span>
+        <select id="season"><option value="summer">夏月（6 到 9 月）</option><option value="other">非夏月（其他月份）</option></select>
+      </label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>試算結果</h2>
+    <p id="basis"></p>
+    <p class="big" id="perHour"></p>
+    <p id="perDay"></p>
+    <p id="peak"></p>
+    <div class="actions"><a id="goHome" href="./">看這個坪數的機型，一款一款比電費</a></div>
+  </section>
+
+  <section class="card">
+    <h2>怎麼算的</h2>
+    <p>平均每小時耗電量（度）＝ 冷房能力（kW）÷ 省電分數 CSPF。再乘上每度電的單價，就是一小時的電費。</p>
+    <p>舉例：一台冷房能力 2.8 kW、CSPF 6.0 的冷氣，平均每小時約 2.8 ÷ 6.0 ≈ 0.47 度。如果你家夏天每月用電落在 331～500 度這一級，夏月每度 3.80 元，一小時大約 0.47 × 3.80 ≈ 1.8 元。</p>
+    <p>上面的試算把冷房能力抓在「剛好符合你的坪數」（每坪 0.52 kW，頂樓或西曬 0.58 kW），省電分數則用能源署登錄的一對一分離式冷氣裡，這個坪數範圍、這個等級所有機型的中位數：把這些機型的分數由小排到大，取正中間的值（款數是偶數時取中間兩個的平均）。</p>
+    <h3>為什麼有「平均」和「全力運轉」兩個數字</h3>
+    <p>冷氣不會一直全力運轉。剛開機或天氣很熱時出力最大，這時的耗電接近產品標示的「額定消耗電功率」；房間涼了以後，壓縮機會降低出力或停下來休息，耗電就少很多。CSPF 是把整個冷氣季各種天氣狀況合起來算的分數，用它估出來的是整季平均，所以會比全力運轉時低。</p>
+    <h3>電價為什麼要選級距</h3>
+    <p>住宅電價是累進費率，用得越多、每度越貴，而且 6 到 9 月的夏月單價比較高。冷氣多用的電，是疊在你家原本的用電上面，所以要用你家用電量落在的那一級單價來估。單價來自<a href="https://www.taipower.com.tw/2289/2558/2705/22997/normalPost" target="_blank" rel="noopener">台電住宅用電的累進費率</a>（台電頁面更新日期 2026-05-05，本站 2026-12-19 核對）。</p>
+    <h3>想省一點可以怎麼做</h3>
+    <p>台電的建議是把溫度設在 26～28°C 並搭配電風扇，設定溫度每調高 1°C 大約省 6% 的電；濾網大約每兩週清一次，睡覺時用舒眠或定時功能。</p>
+  </section>
+
+  <section class="card">
+    <h2>其他小工具</h2>
+    <ul class="links">
+      <li><a href="./">機型比較：依坪數列出機型，並排比較每年電費</a></li>
+      <li><a href="size.html">幾坪要買多大的冷氣：坪數和 kW 對照表</a></li>
+      <li><a href="grade-savings.html">1 級和 5 級冷氣一年差多少電費</a></li>
+      <li><a href="brands.html">各品牌最省電的冷氣是哪一款</a></li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <p>資料來源：經濟部能源署 <span id="dataYear">2026</span>「<a href="https://data.gov.tw/dataset/16451" target="_blank" rel="noopener">無風管空氣調節機能源效率分級標示登錄資訊</a>」<span id="dataDate"></span>。此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。政府資料開放授權條款：<a href="https://data.gov.tw/license" target="_blank" rel="noopener">https://data.gov.tw/license</a>。<span id="dataCount"></span></p>
+  <p>本站不是政府機關，也不代表任何廠商。資料經本站整理加工，不代表經濟部能源署的立場。明顯填錯的資料（例如耗電功率單位錯誤）已排除不顯示。本站的度數和電費都是估算，購買前請以產品上的能源效率標示和廠商公告為準。</p>
+  <p>品牌名稱是本站依登錄公司名稱整理的，政府資料只有公司全名，可能有誤。發現錯誤請到<a href="https://github.com/sseeaann119-commits/aircon-compare/issues" target="_blank" rel="noopener">這裡回報</a>。</p>
+  <p id="privacy">隱私：你輸入的坪數和習慣只在你自己的瀏覽器裡計算，不會傳給本站。為了下次不用重填，這些條件會記在你這台裝置的瀏覽器裡。「分享連結」會把條件放在網址裡，拿到連結的人看得到。本站在你同意後才會用 Google Analytics 統計來訪人數，它會使用 Cookie；不同意也能正常使用。</p>
+</footer>
+<div id="consent">
+  本站想用 Google Analytics 統計有多少人來訪，它會在你的瀏覽器存放 Cookie。你可以選擇不同意，網站功能完全一樣。
+  <div><button type="button" id="consentYes">同意</button><button type="button" id="consentNo">不同意</button></div>
+</div>
+
+<script src="data.js"></script>
+<script src="calc.js"></script>
+<script src="site.js"></script>
+<script>
+(function () {
+  if (!Site.ok) return;
+  const { $, D, fmt } = Site;
+  const MIN_SAMPLE = 10; // 同等級的機型少於這麼多款，就不拿來算典型值
+  Site.fillInputs(Site.load().state);
+  const money = (n) => (n < 10 ? n.toFixed(1) : fmt(n));
+
+  function render() {
+    const ping = Number($('ping').value), hot = $('hot').checked, hours = Number($('hours').value);
+    const grade = Number($('grade').value), price = Number($('price').value);
+    ['perHour', 'perDay', 'peak'].forEach((id) => { $(id).textContent = ''; });
+    $('goHome').style.display = 'none';
+    if (!Calc.validPing(ping) || !Calc.validHours(hours)) { $('basis').textContent = `請把坪數（最多 ${Calc.MAX_PING}）和每天時數（最多 24）都填上大於 0 的數字。`; return; }
+    if (Site.splitIdx < 0) { $('basis').textContent = '目前的資料裡找不到「' + Site.SPLIT_NAME + '」這個種類，無法試算。'; return; }
+    Site.remember({ ping, hot, hours, price });
+    const need = Calc.neededKw(ping, hot);
+    const stat = Calc.gradeStats(D.rows, need, Site.splitIdx)[grade];
+    $('goHome').style.display = '';
+    $('goHome').href = Site.homeLink({ ping, hot, hours, price, type: Site.SPLIT_NAME, brand: 'all', g1only: false });
+    if (stat.n < MIN_SAMPLE) {
+      $('basis').textContent = `能源署登錄的一對一分離式冷氣裡，適合 ${ping} 坪的 ${grade} 級機型只有 ${stat.n} 款，太少了，不拿來估典型值。請改選別的等級。`;
+      return;
+    }
+    const tier = Calc.PRICE_TIERS[price];
+    const unit = $('season').value === 'summer' ? tier.summer : tier.other;
+    const kwh = need / stat.cspf;
+    $('basis').textContent = `${ping} 坪的${hot ? '頂樓或西曬' : '一般'}房間需要約 ${need.toFixed(1)} kW。適合這個坪數的 ${grade} 級機型有 ${fmt(stat.n)} 款，省電分數的中位數是 ${stat.cspf.toFixed(2)}；每度電用 ${unit.toFixed(2)} 元算。`;
+    $('perHour').append('平均開一小時約 ', Object.assign(document.createElement('b'), { textContent: kwh.toFixed(2) + ' 度電、' + money(kwh * unit) + ' 元' }), '。');
+    $('perDay').textContent = `每天開 ${hours} 小時，一天約 ${money(kwh * unit * hours)} 元，一個月（30 天）約 ${fmt(kwh * unit * hours * 30)} 元。`;
+    $('peak').textContent = `全力運轉時（剛開機或天氣很熱）會比平均高：這些機型的額定消耗電功率，中位數是 ${stat.power.toFixed(2)} kW，也就是全力運轉一小時約 ${stat.power.toFixed(2)} 度、${money(stat.power * unit)} 元。這是中間值，每一款不一樣，實際請看產品標示的消耗電功率。`;
+  }
+
+  ['ping', 'hot', 'grade', 'hours', 'price', 'season'].forEach((id) => $(id).addEventListener('input', render));
+  render();
+  Site.initCommon();
+})();
+</script>
+</body>
+</html>

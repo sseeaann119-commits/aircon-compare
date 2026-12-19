@@ -131,3 +131,191 @@ test('年耗電量與電費試算', () => {
   assert.ok(Math.abs(kwh - 384) < 1e-9);
   assert.ok(Math.abs(Calc.seasonCost(kwh, 4, 3.8, 3.13) - 1459.2) < 1e-9);
 });
+
+// ===== 2026-12-19 改版新增 =====
+test('坪數篩選：小數誤差不會漏掉剛好符合的機型（7.5 坪要 3.9 kW）', () => {
+  const need = Calc.neededKw(7.5, false); // 浮點數算出來是 3.9000000000000004
+  assert.strictEqual(Calc.fitsRoom(3.9, need), true);
+  assert.strictEqual(Calc.fitsRoom(3.8, need), false);
+  // 上限是需要值的 1.35 倍：5 坪 → 2.6 ～ 3.51
+  assert.strictEqual(Calc.fitsRoom(3.51, Calc.neededKw(5, false)), true);
+  assert.strictEqual(Calc.fitsRoom(3.6, Calc.neededKw(5, false)), false);
+});
+
+test('冷房能力對坪數是偏小、合適還是偏大', () => {
+  const need = Calc.neededKw(5, false);
+  assert.strictEqual(Calc.fitLabel(2.2, need), 'small');
+  assert.strictEqual(Calc.fitLabel(2.8, need), 'ok');
+  assert.strictEqual(Calc.fitLabel(5.0, need), 'big');
+});
+
+test('型號比對：忽略大小寫、連字號、空白', () => {
+  assert.strictEqual(Calc.normModel(' cu-63grh '), 'CU63GRH');
+  assert.strictEqual(Calc.normModel('RAC-25HK1/RAS 25HK1'), 'RAC25HK1RAS25HK1');
+  assert.strictEqual(Calc.normModel('冰點FI-28'), '冰點FI28');
+});
+
+test('排序：省電分數高到低、每年電費低到高、核准日期新到舊', () => {
+  // [公司, 型號, CSPF, 等級, 冷氣能力, 耗電功率, 種類, 核准日期]
+  const a = ['甲', 'A', 6, 1, 2.8, 0.7, 0, '2024/05/01']; // 2.8/6 = 0.467
+  const b = ['乙', 'B', 7, 1, 3.5, 0.8, 0, '2026/01/15']; // 3.5/7 = 0.5
+  const c = ['丙', 'C', 5, 2, 2.6, 0.9, 0, '2025/03/09']; // 2.6/5 = 0.52
+  assert.deepStrictEqual(Calc.sortRows([a, b, c], 'cspf').map((r) => r[1]), ['B', 'A', 'C']);
+  assert.deepStrictEqual(Calc.sortRows([a, b, c], 'cost').map((r) => r[1]), ['A', 'B', 'C']);
+  assert.deepStrictEqual(Calc.sortRows([a, b, c], 'date').map((r) => r[1]), ['B', 'C', 'A']);
+});
+
+test('中位數', () => {
+  assert.strictEqual(Calc.median([3, 1, 2]), 2);
+  assert.strictEqual(Calc.median([4, 1, 2, 3]), 2.5);
+});
+
+test('各能效等級的典型值：只算符合坪數和種類的機型', () => {
+  const rows = [
+    ['甲', 'A', 6.0, 1, 2.8, 0.70, 0, '2024/05/01'],
+    ['甲', 'B', 7.0, 1, 2.9, 0.60, 0, '2024/05/01'],
+    ['甲', 'C', 8.0, 1, 3.0, 0.50, 0, '2024/05/01'],
+    ['甲', 'D', 4.2, 5, 2.8, 0.90, 0, '2024/05/01'],
+    ['甲', 'E', 9.9, 1, 7.2, 1.50, 0, '2024/05/01'], // 太大，不算
+    ['甲', 'F', 9.9, 1, 2.8, 0.50, 1, '2024/05/01'], // 種類不同，不算
+  ];
+  const s = Calc.gradeStats(rows, Calc.neededKw(5, false), 0);
+  assert.deepStrictEqual(s[1], { n: 3, cspf: 7.0, power: 0.60 });
+  assert.deepStrictEqual(s[5], { n: 1, cspf: 4.2, power: 0.90 });
+  assert.deepStrictEqual(s[3], { n: 0, cspf: null, power: null });
+});
+
+test('回本年數：省不到錢時沒有回本年數', () => {
+  assert.strictEqual(Calc.paybackYears(6000, 1200), 5);
+  assert.strictEqual(Calc.paybackYears(6000, 0), null);
+  assert.strictEqual(Calc.paybackYears(6000, -50), null);
+});
+
+test('各品牌最省電的一款：同分的款數也要算出來', () => {
+  const rows = [
+    ['甲公司', 'A', 6.0, 1, 2.8, 0.7, 0, '2024/05/01'],
+    ['甲公司', 'B', 7.5, 1, 2.9, 0.6, 0, '2024/05/01'],
+    ['甲公司', 'C', 7.5, 1, 3.0, 0.6, 0, '2024/05/01'],
+    ['乙公司', 'D', 8.1, 1, 2.8, 0.5, 0, '2024/05/01'],
+  ];
+  const out = Calc.bestByBrand(rows, (company) => company.replace('公司', ''));
+  assert.deepStrictEqual(out.map((x) => [x.brand, x.best[1], x.ties, x.count]), [['乙', 'D', 1, 1], ['甲', 'B', 2, 3]]);
+});
+
+const KNOWN = { types: ['一對一分離式', '單體式'], brands: ['大金 DAIKIN', '日立 HITACHI'] };
+
+test('分享連結：條件寫進去再讀出來是一樣的', () => {
+  const state = { ping: 7.5, hot: true, hours: 10, months: 6, price: 3, type: '單體式', brand: '大金 DAIKIN', g1only: true, sort: 'cost' };
+  const text = Calc.encodeState(state, ['CU-63GRH', 'R-63DHLA@大同股份有限公司']);
+  const back = Calc.decodeState(text, KNOWN);
+  assert.deepStrictEqual(back.state, state);
+  assert.deepStrictEqual(back.picks, ['CU-63GRH', 'R-63DHLA@大同股份有限公司']);
+});
+
+test('分享連結：亂填或過期的值會被丟掉，勾選最多留 3 款', () => {
+  const back = Calc.decodeState('ping=abc&h=99&m=0&p=9&type=不存在的種類&brand=不存在&sort=xx&g1=1&c=A&c=B&c=C&c=D', KNOWN);
+  assert.deepStrictEqual(back.state, { g1only: true, hot: false });
+  assert.deepStrictEqual(back.picks, ['A', 'B', 'C']);
+  // 開頭帶 # 也能讀
+  assert.strictEqual(Calc.decodeState('#ping=8', KNOWN).state.ping, 8);
+});
+
+test('分享連結裡的機型：找得到、同型號多家公司、已下架', () => {
+  const rows = [
+    ['甲公司', 'A-1', 6, 1, 2.8, 0.7, 0, '2024/05/01'],
+    ['甲公司', 'X-9', 6, 1, 2.8, 0.7, 0, '2024/05/01'],
+    ['乙公司', 'X-9', 7, 1, 2.8, 0.6, 0, '2024/05/01'],
+  ];
+  assert.strictEqual(Calc.pickToken(rows[0], rows), 'A-1');
+  assert.strictEqual(Calc.pickToken(rows[2], rows), 'X-9@乙公司');
+  assert.strictEqual(Calc.findPick(rows, 'A-1'), rows[0]);
+  assert.strictEqual(Calc.findPick(rows, 'X-9@乙公司'), rows[2]);
+  assert.strictEqual(Calc.findPick(rows, 'GONE-1'), null);
+  assert.strictEqual(Calc.findPick(rows, 'X-9'), null); // 分不出是哪一家，當作找不到
+});
+
+// ===== 網頁檔案本身的檢查 =====
+const fsT = require('fs');
+const pathT = require('path');
+const PAGES = ['index.html', 'size.html', 'hourly-cost.html', 'grade-savings.html', 'brands.html'];
+const SITE = 'https://sseeaann119-commits.github.io/aircon-compare/';
+const readPage = (name) => fsT.readFileSync(pathT.join(__dirname, name), 'utf8');
+
+test('每一頁都有：資料來源聲明、導覽連結、正確的 canonical、分享預覽標記', () => {
+  for (const name of PAGES) {
+    const html = readPage(name);
+    assert.ok(html.includes('此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出'), name + ' 缺資料來源聲明');
+    assert.ok(html.includes('https://data.gov.tw/license'), name + ' 缺授權條款連結');
+    for (const other of PAGES) {
+      const href = other === 'index.html' ? 'href="./"' : `href="${other}"`;
+      assert.ok(html.includes(href), `${name} 的導覽缺少 ${other}`);
+    }
+    const url = SITE + (name === 'index.html' ? '' : name);
+    assert.ok(html.includes(`<link rel="canonical" href="${url}">`), name + ' 的 canonical 不對');
+    assert.ok(html.includes(`<meta property="og:url" content="${url}">`), name + ' 的 og:url 不對');
+    assert.ok(html.includes(`<meta property="og:image" content="${SITE}og.png">`), name + ' 缺分享預覽圖');
+    assert.strictEqual((html.match(/<h1[ >]/g) || []).length, 1, name + ' 應該剛好一個 h1');
+  }
+});
+
+test('每一頁的標題和描述都不重複', () => {
+  const titles = PAGES.map((n) => readPage(n).match(/<title>(.*?)<\/title>/)[1]);
+  const descs = PAGES.map((n) => readPage(n).match(/<meta name="description" content="(.*?)">/)[1]);
+  assert.strictEqual(new Set(titles).size, PAGES.length);
+  assert.strictEqual(new Set(descs).size, PAGES.length);
+});
+
+test('網站地圖剛好列出五個頁面', () => {
+  const xml = readPage('sitemap.xml');
+  const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]).sort();
+  assert.deepStrictEqual(locs, PAGES.map((n) => SITE + (n === 'index.html' ? '' : n)).sort());
+});
+
+test('坪數對照表上的數字和公式一致', () => {
+  const html = readPage('size.html');
+  const cells = [...html.matchAll(/<tr data-ping="([\d.]+)"><td>.*?<\/td><td class="num">([\d.]+) kW<\/td><td class="num">([\d.]+) kW<\/td>/g)];
+  assert.ok(cells.length >= 8, '對照表列數太少');
+  for (const [, ping, normal, hot] of cells) {
+    assert.strictEqual(normal, Calc.neededKw(Number(ping), false).toFixed(1), ping + ' 坪一般');
+    assert.strictEqual(hot, Calc.neededKw(Number(ping), true).toFixed(1), ping + ' 坪頂樓西曬');
+  }
+});
+
+// ===== 審查後補的測試 =====
+test('分享連結：只帶部分條件也算連結；重複的機型只留一個；坪數上限和頁面一致', () => {
+  const part = Calc.decodeState('#h=12&c=GONE', KNOWN);
+  assert.strictEqual(part.found, true);
+  assert.strictEqual(part.state.hours, 12);
+  assert.strictEqual(Calc.decodeState('#faq', KNOWN).found, false);
+  assert.strictEqual(Calc.decodeState('', KNOWN).found, false);
+  assert.deepStrictEqual(Calc.decodeState('c=A&c=A&c=B', KNOWN).picks, ['A', 'B']);
+  assert.strictEqual(Calc.decodeState('ping=' + Calc.MAX_PING, KNOWN).state.ping, Calc.MAX_PING);
+  assert.strictEqual(Calc.decodeState('ping=' + (Calc.MAX_PING + 1), KNOWN).state.ping, undefined);
+});
+
+test('條件檢查：坪數、時數、月數的範圍', () => {
+  assert.strictEqual(Calc.validPing(7.5), true);
+  assert.strictEqual(Calc.validPing(0), false);
+  assert.strictEqual(Calc.validPing(Calc.MAX_PING + 1), false);
+  assert.strictEqual(Calc.validHours(24), true);
+  assert.strictEqual(Calc.validHours(25), false);
+  assert.strictEqual(Calc.validMonths(12), true);
+  assert.strictEqual(Calc.validMonths(0), false);
+});
+
+test('顯示的冷房能力範圍不會比實際篩選的範圍寬', () => {
+  // 寫出來的上下限就是篩選實際用的數字，不四捨五入
+  assert.strictEqual(Calc.fitRangeText(Calc.neededKw(7.5, false)), '3.9～5.265 kW');
+  assert.strictEqual(Calc.fitsRoom(5.3, Calc.neededKw(7.5, false)), false);
+  assert.strictEqual(Calc.fitRangeText(Calc.neededKw(5, false)), '2.6～3.51 kW');
+  // 5.5 坪要 2.86 kW：2.86 kW 的機型有被算進去，範圍下限不能寫成 2.9
+  assert.strictEqual(Calc.fitsRoom(2.86, Calc.neededKw(5.5, false)), true);
+  assert.strictEqual(Calc.fitRangeText(Calc.neededKw(5.5, false)), '2.86～3.861 kW');
+});
+
+test('找回勾選的機型：同一款用兩種代號寫只算一款，找不到的另外列出', () => {
+  const rows = [['甲公司', 'M-1', 6, 1, 2.8, 0.7, 0, '2026-01-01'], ['乙公司', 'M-2', 6, 1, 2.8, 0.7, 0, '2026-01-01']];
+  const got = Calc.resolvePicks(rows, ['M-1', 'M-1@甲公司', 'GONE-9@某公司', 'M-2']);
+  assert.deepStrictEqual(got.rows, [rows[0], rows[1]]);
+  assert.deepStrictEqual(got.gone, ['GONE-9']);
+});

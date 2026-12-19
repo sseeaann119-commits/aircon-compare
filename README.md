@@ -9,7 +9,10 @@
 
 ## 檔案
 
-- `index.html`：網頁本體
-- `calc.js`：試算公式
+- `index.html`：首頁（機型比較、型號搜尋、分享連結）
+- `size.html`、`hourly-cost.html`、`grade-savings.html`、`brands.html`：四個主題小工具頁
+- `calc.js`：試算公式（網頁和測試共用）
+- `site.js`、`site.css`：五個頁面共用的程式和樣式
+- `sitemap.xml`、`og.png`、`favicon.svg`：網站地圖、分享預覽圖、網站圖示
 - `build_data.js`、`update_data.js`：整理和更新資料
 - `test.js`：自動測試（`node --test test.js`）

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>各品牌最省電的冷氣是哪一款？依坪數查詢｜冷氣省電比一比</title>
+<meta name="description" content="輸入坪數，列出能源署登錄的每個冷氣品牌裡，省電分數 CSPF 最高的一對一分離式機型，以及每個品牌在這個坪數有幾款可以選。">
+<link rel="canonical" href="https://sseeaann119-commits.github.io/aircon-compare/brands.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="冷氣省電比一比">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="各品牌最省電的冷氣是哪一款？依坪數查詢｜冷氣省電比一比">
+<meta property="og:description" content="輸入坪數，列出能源署登錄的每個冷氣品牌裡，省電分數 CSPF 最高的一對一分離式機型，以及每個品牌在這個坪數有幾款可以選。">
+<meta property="og:url" content="https://sseeaann119-commits.github.io/aircon-compare/brands.html">
+<meta property="og:image" content="https://sseeaann119-commits.github.io/aircon-compare/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"冷氣省電比一比","item":"https://sseeaann119-commits.github.io/aircon-compare/"},{"@type":"ListItem","position":2,"name":"各品牌最省電的冷氣","item":"https://sseeaann119-commits.github.io/aircon-compare/brands.html"}]}</script>
+</head>
+<body>
+<header><div class="inner">
+  <a class="home" href="./">冷氣省電比一比</a>
+  <h1>各品牌最省電的冷氣是哪一款？</h1>
+  <p>輸入坪數，看每個品牌在這個大小裡，省電分數最高的是哪一款。</p>
+  <nav class="nav" aria-label="主選單"><a href="./">機型比較</a><a href="size.html">幾坪買多大</a><a href="hourly-cost.html">開一小時多少錢</a><a href="grade-savings.html">1 級省多少</a><a href="brands.html" aria-current="page">各品牌最省電</a></nav>
+</div></header>
+<main>
+  <div id="error"></div>
+  <div class="warn" id="stale" style="display:none"></div>
+  <section class="card">
+    <h2>你的房間</h2>
+    <div class="form">
+      <label><span>房間坪數</span><input type="number" id="ping" min="1" max="200" step="0.5"></label>
+      <label class="check"><input type="checkbox" id="hot">頂樓或西曬</label>
+      <label class="check"><input type="checkbox" id="recent">只看 2025 年以後核准的機型</label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>每個品牌省電分數最高的一款</h2>
+    <p class="summary" id="summary"></p>
+    <div class="tablewrap">
+      <table class="cards">
+        <thead><tr>
+          <th>品牌</th><th>最省電的型號</th><th class="num">省電分數 CSPF</th><th class="num">能效等級</th>
+          <th class="num">冷房能力</th><th>核准日期</th><th>登錄公司</th><th class="num">這個坪數共幾款</th><th>看全部</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>看這張表之前要知道的事</h2>
+    <p>這張表只比省電分數（CSPF），資料來自能源署的能源效率分級標示登錄資訊，範圍是一對一分離式冷氣。它不是品牌的好壞排名：登錄資料裡沒有售價、冷暖、靜音、保固和維修服務，這些都要自己另外比較。</p>
+    <h3>品牌名稱怎麼來的</h3>
+    <p>政府資料只有登錄公司的全名，沒有品牌欄位。本站把其中 18 家公司對照到大家熟悉的品牌名稱，其餘的直接顯示公司名稱（去掉「股份有限公司」）。一家公司可能代理不只一個品牌，同一個品牌也可能由不同公司登錄，所以表裡另外列出登錄公司全名給你核對。對照如果有錯，請到頁面最下方的回報連結告訴我們。</p>
+    <h3>分數最高不等於最適合你</h3>
+    <p>同一個品牌分數最高的那一款，常常是比較高階、比較貴的系列。分數差一點點的機型，一年電費可能只差幾十元。想知道實際差多少，點「看全部」到機型比較頁，把想買的幾款勾起來並排比較，還可以填售價算幾年回本。</p>
+    <h3>為什麼有「同分」</h3>
+    <p>同一個系列常常有好幾個型號（例如不同顏色或不同室內機），登錄的省電分數一樣。這時表裡列出其中一款，並註明另外還有幾款同分。</p>
+  </section>
+
+  <section class="card">
+    <h2>其他小工具</h2>
+    <ul class="links">
+      <li><a href="./">機型比較：依坪數列出機型，並排比較每年電費</a></li>
+      <li><a href="size.html">幾坪要買多大的冷氣：坪數和 kW 對照表</a></li>
+      <li><a href="hourly-cost.html">冷氣開一小時多少錢</a></li>
+      <li><a href="grade-savings.html">1 級和 5 級冷氣一年差多少電費</a></li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <p>資料來源：經濟部能源署 <span id="dataYear">2026</span>「<a href="https://data.gov.tw/dataset/16451" target="_blank" rel="noopener">無風管空氣調節機能源效率分級標示登錄資訊</a>」<span id="dataDate"></span>。此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。政府資料開放授權條款：<a href="https://data.gov.tw/license" target="_blank" rel="noopener">https://data.gov.tw/license</a>。<span id="dataCount"></span></p>
+  <p>本站不是政府機關，也不代表任何廠商。資料經本站整理加工，不代表經濟部能源署的立場。明顯填錯的資料（例如耗電功率單位錯誤）已排除不顯示。本站的度數和電費都是估算，購買前請以產品上的能源效率標示和廠商公告為準。</p>
+  <p>品牌名稱是本站依登錄公司名稱整理的，政府資料只有公司全名，可能有誤。發現錯誤請到<a href="https://github.com/sseeaann119-commits/aircon-compare/issues" target="_blank" rel="noopener">這裡回報</a>。</p>
+  <p id="privacy">隱私：你輸入的坪數和習慣只在你自己的瀏覽器裡計算，不會傳給本站。為了下次不用重填，這些條件會記在你這台裝置的瀏覽器裡。「分享連結」會把條件放在網址裡，拿到連結的人看得到。本站在你同意後才會用 Google Analytics 統計來訪人數，它會使用 Cookie；不同意也能正常使用。</p>
+</footer>
+<div id="consent">
+  本站想用 Google Analytics 統計有多少人來訪，它會在你的瀏覽器存放 Cookie。你可以選擇不同意，網站功能完全一樣。
+  <div><button type="button" id="consentYes">同意</button><button type="button" id="consentNo">不同意</button></div>
+</div>
+
+<script src="data.js"></script>
+<script src="calc.js"></script>
+<script src="site.js"></script>
+<script>
+(function () {
+  if (!Site.ok) return;
+  const { $, D, fmt, cell, brandOf } = Site;
+  Site.fillInputs(Site.load().state);
+
+  function render() {
+    const ping = Number($('ping').value), hot = $('hot').checked, recent = $('recent').checked;
+    const tbody = $('rows');
+    tbody.textContent = '';
+    if (!Calc.validPing(ping)) { $('summary').textContent = `請填上大於 0 的坪數（最多 ${Calc.MAX_PING}）。`; return; }
+    if (Site.splitIdx < 0) { $('summary').textContent = '目前的資料裡找不到「' + Site.SPLIT_NAME + '」這個種類，無法列出。'; return; }
+    Site.remember({ ping, hot });
+    const need = Calc.neededKw(ping, hot);
+    const list = D.rows.filter((r) => r[6] === Site.splitIdx && Calc.fitsRoom(r[4], need) && (!recent || r[7] >= '2025/01/01'));
+    const best = Calc.bestByBrand(list, brandOf);
+    $('summary').textContent = `${ping} 坪的${hot ? '頂樓或西曬' : '一般'}房間需要約 ${need.toFixed(1)} kW。冷房能力在 ${Calc.fitRangeText(need)} 的一對一分離式冷氣${recent ? '（2025 年以後核准）' : ''}共 ${fmt(list.length)} 款，分屬 ${best.length} 個品牌或登錄公司，依各自的最高分由高到低排列。`;
+    best.forEach((b) => {
+      const r = b.best;
+      const tr = document.createElement('tr');
+      cell(tr, '品牌', b.brand);
+      cell(tr, '最省電的型號', r[1] + (b.ties > 1 ? `（另有 ${b.ties - 1} 款同分）` : ''), 'wrap');
+      cell(tr, '省電分數 CSPF', r[2].toFixed(2), 'num');
+      cell(tr, '能效等級', r[3] + ' 級', 'num' + (r[3] === 1 ? ' g1' : ''));
+      cell(tr, '冷房能力', r[4].toFixed(1) + ' kW', 'num');
+      cell(tr, '核准日期', r[7]);
+      cell(tr, '登錄公司', r[0], 'wrap');
+      cell(tr, '這個坪數共幾款', fmt(b.count) + ' 款', 'num');
+      const td = cell(tr, '看全部', '');
+      td.appendChild(Site.link(Site.homeLink({ ping, hot, type: Site.SPLIT_NAME, brand: b.brand, g1only: false, sort: 'cspf' }), '比電費'));
+      tbody.appendChild(tr);
+    });
+  }
+
+  ['ping', 'hot', 'recent'].forEach((id) => $(id).addEventListener('input', render));
+  render();
+  Site.initCommon();
+})();
+</script>
+</body>
+</html>

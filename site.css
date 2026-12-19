@@ -1,0 +1,70 @@
+/* 冷氣省電比一比：五個頁面共用的樣式 */
+:root { --ink:#1c2733; --sub:#5b6b7b; --line:#d9e0e7; --bg:#f4f7fa; --card:#fff; --main:#0b6e99; --good:#1a7f4b; --warn:#9a5b00; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+header { background:var(--main); color:#fff; padding:20px 16px 0; }
+header .inner { max-width:1080px; margin:0 auto; }
+header h1 { margin:0 0 4px; font-size:1.5rem; }
+header p { margin:0; opacity:.9; font-size:.95rem; }
+header .home { color:#fff; text-decoration:none; font-size:.9rem; opacity:.9; }
+.nav { display:flex; gap:4px; margin-top:14px; overflow-x:auto; }
+.nav a { color:#fff; text-decoration:none; padding:8px 12px; border-radius:8px 8px 0 0; font-size:.92rem; white-space:nowrap; opacity:.85; }
+.nav a:hover { opacity:1; background:rgba(255,255,255,.12); }
+.nav a[aria-current=page] { background:var(--bg); color:var(--main); opacity:1; font-weight:700; }
+main { max-width:1080px; margin:0 auto; padding:16px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+.card h2 { margin:0 0 12px; font-size:1.1rem; }
+.card h3 { margin:16px 0 4px; font-size:1rem; }
+.card p { margin:0 0 8px; }
+.form { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px 16px; }
+label { display:block; font-size:.9rem; color:var(--sub); }
+label span { display:block; margin-bottom:4px; }
+input[type=number], input[type=search], select { width:100%; padding:8px 10px; font-size:1rem; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+.check { display:flex; align-items:center; gap:8px; color:var(--ink); padding-top:22px; }
+.check input { width:18px; height:18px; }
+.summary { font-size:1rem; margin:0 0 12px; }
+.summary b, .big b { color:var(--main); }
+.big { font-size:1.15rem; margin:0 0 8px; }
+.tablewrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:.92rem; }
+th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+th { background:#eef3f7; position:sticky; top:0; }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+td.wrap { white-space:normal; }
+.g1 { color:var(--good); font-weight:700; }
+.fit-small, .fit-big { color:var(--warn); }
+.fit-ok { color:var(--good); }
+.note { font-size:.85rem; color:var(--sub); }
+.warn { background:#fff6e5; border:1px solid #f0d49a; color:var(--warn); border-radius:8px; padding:10px 12px; font-size:.9rem; margin-bottom:16px; }
+.compare { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+.compare .item { border:1px solid var(--line); border-radius:8px; padding:12px; }
+.compare .item h3 { margin:0 0 6px; font-size:1rem; }
+.compare dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:2px 10px; font-size:.9rem; }
+.compare dt { color:var(--sub); }
+.compare dd { margin:0; text-align:right; font-variant-numeric:tabular-nums; }
+.compare .item label { margin-top:8px; }
+.diff { margin-top:12px; font-size:.95rem; }
+.actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; }
+button { font:inherit; padding:6px 12px; border:1px solid var(--main); background:#fff; color:var(--main); border-radius:6px; cursor:pointer; }
+button.primary { background:var(--main); color:#fff; }
+a { color:var(--main); }
+.links { margin:0; padding-left:1.2em; }
+.links li { margin-bottom:4px; }
+footer { max-width:1080px; margin:0 auto; padding:0 16px 32px; font-size:.85rem; color:var(--sub); }
+#consent { display:none; position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:12px 16px; font-size:.9rem; box-shadow:0 -2px 8px rgba(0,0,0,.08); }
+#consent button { margin:8px 8px 0 0; }
+#error { display:none; background:#fdecec; border:1px solid #e8a5a5; color:#8a1c1c; border-radius:8px; padding:12px; margin-bottom:16px; }
+/* 手機：資料表每一列改排成一張卡片，不用左右滑（.plain 的對照表維持原樣） */
+@media (max-width:640px) {
+  header h1 { font-size:1.3rem; }
+  header { padding-bottom:10px; }
+  .nav { flex-wrap:wrap; overflow-x:visible; }
+  .nav a, .nav a[aria-current=page] { border-radius:8px; padding:6px 10px; }
+  .check { padding-top:0; }
+  table.cards thead { display:none; }
+  table.cards, table.cards tbody, table.cards tr, table.cards td { display:block; width:100%; }
+  table.cards tr { border:1px solid var(--line); border-radius:8px; padding:6px 10px; margin-bottom:10px; }
+  table.cards td, table.cards td.num { display:flex; justify-content:space-between; gap:12px; padding:4px 0; border-bottom:0; text-align:right; white-space:normal; }
+  table.cards td::before { content:attr(data-label); color:var(--sub); text-align:left; flex-shrink:0; font-weight:400; }
+  table.cards td input[type=checkbox] { width:20px; height:20px; }
+}
