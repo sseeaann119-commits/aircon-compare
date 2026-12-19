@@ -1,0 +1,31 @@
+# 每週一次到能源署抓最新的冷氣資料，檢查通過才更新網站。
+# 失敗時不會動到網站上的舊資料；GitHub 會寄信通知帳號主人，網頁在資料超過 45 天沒確認時也會顯示提醒。
+name: 每週更新冷氣資料
+
+on:
+  schedule:
+    - cron: '0 19 * * 0' # 每週日 19:00 UTC ＝ 台灣時間每週一凌晨 3:00
+  workflow_dispatch: # 也可以在 GitHub 網頁上手動按一次
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+      - name: 跑自動測試
+        run: node --test test.js
+      - name: 抓最新資料並重建
+        run: node update_data.js
+      - name: 有變動就存回去
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.js data/raw_aircon.csv data/rejected.csv
+          git diff --cached --quiet || git commit -m "每週更新冷氣資料"
+          git push

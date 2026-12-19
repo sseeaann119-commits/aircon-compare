@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冷氣省電比一比｜依坪數找機型、試算每年電費</title>
+<meta name="description" content="輸入房間坪數和每天開幾小時，從能源署登錄的一萬多款冷氣裡找出適合的機型，依省電分數排序，並排比較每年大約多少電費。">
+<style>
+  :root { --ink:#1c2733; --sub:#5b6b7b; --line:#d9e0e7; --bg:#f4f7fa; --card:#fff; --main:#0b6e99; --good:#1a7f4b; --warn:#9a5b00; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  header { background:var(--main); color:#fff; padding:20px 16px; }
+  header h1 { margin:0 0 4px; font-size:1.5rem; }
+  header p { margin:0; opacity:.9; font-size:.95rem; }
+  main { max-width:1080px; margin:0 auto; padding:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  .card h2 { margin:0 0 12px; font-size:1.1rem; }
+  .card h3 { margin:16px 0 4px; font-size:1rem; }
+  .card p { margin:0 0 8px; }
+  .form { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px 16px; }
+  label { display:block; font-size:.9rem; color:var(--sub); }
+  label span { display:block; margin-bottom:4px; }
+  input[type=number], select { width:100%; padding:8px 10px; font-size:1rem; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  .check { display:flex; align-items:center; gap:8px; color:var(--ink); padding-top:22px; }
+  .check input { width:18px; height:18px; }
+  .summary { font-size:1rem; margin:0 0 12px; }
+  .summary b { color:var(--main); }
+  .tablewrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:.92rem; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+  th { background:#eef3f7; position:sticky; top:0; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .g1 { color:var(--good); font-weight:700; }
+  .note { font-size:.85rem; color:var(--sub); }
+  .warn { background:#fff6e5; border:1px solid #f0d49a; color:var(--warn); border-radius:8px; padding:10px 12px; font-size:.9rem; margin-bottom:16px; }
+  .compare { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+  .compare .item { border:1px solid var(--line); border-radius:8px; padding:12px; }
+  .compare .item h3 { margin:0 0 6px; font-size:1rem; }
+  .compare dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:2px 10px; font-size:.9rem; }
+  .compare dt { color:var(--sub); }
+  .compare dd { margin:0; text-align:right; font-variant-numeric:tabular-nums; }
+  .diff { margin-top:12px; font-size:.95rem; }
+  button { font:inherit; padding:6px 12px; border:1px solid var(--main); background:#fff; color:var(--main); border-radius:6px; cursor:pointer; }
+  a { color:var(--main); }
+  footer { max-width:1080px; margin:0 auto; padding:0 16px 32px; font-size:.85rem; color:var(--sub); }
+  #consent { display:none; position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:12px 16px; font-size:.9rem; box-shadow:0 -2px 8px rgba(0,0,0,.08); }
+  #consent button { margin:8px 8px 0 0; }
+  /* 手機：表格每一列改排成一張卡片，不用左右滑 */
+  @media (max-width:640px) {
+    header h1 { font-size:1.3rem; }
+    .check { padding-top:0; }
+    thead { display:none; }
+    table, tbody, tr, td { display:block; width:100%; }
+    tr { border:1px solid var(--line); border-radius:8px; padding:6px 10px; margin-bottom:10px; }
+    td, td.num { display:flex; justify-content:space-between; gap:12px; padding:4px 0; border-bottom:0; text-align:right; white-space:normal; }
+    td::before { content:attr(data-label); color:var(--sub); text-align:left; flex-shrink:0; font-weight:400; }
+    td input[type=checkbox] { width:20px; height:20px; }
+  }
+  #error { display:none; background:#fdecec; border:1px solid #e8a5a5; color:#8a1c1c; border-radius:8px; padding:12px; margin-bottom:16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>冷氣省電比一比</h1>
+  <p>輸入坪數和使用習慣，找出適合的機型，試算每年大約要付多少電費。</p>
+</header>
+<main>
+  <div id="error"></div>
+  <div class="warn" id="stale" style="display:none"></div>
+  <div class="warn">電費是估計值，用你選的那一級電價單價來算，不是實際帳單。適合拿來比較機型之間的差距；實際電費會因設定溫度、房間隔熱、全家總用電量而不同。</div>
+
+  <section class="card">
+    <h2>你的房間和使用習慣</h2>
+    <div class="form">
+      <label><span>房間坪數</span><input type="number" id="ping" min="1" max="60" step="0.5" value="5"></label>
+      <label class="check"><input type="checkbox" id="hot">頂樓或西曬</label>
+      <label><span>每天開幾小時</span><input type="number" id="hours" min="1" max="24" step="1" value="8"></label>
+      <label><span>一年開幾個月</span><input type="number" id="months" min="1" max="12" step="1" value="5"></label>
+      <label><span>你家夏天每月用電量（決定每度電價）</span>
+        <select id="price">
+          <option value="1.78|1.78">120 度以下（夏月每度 1.78 元）</option>
+          <option value="2.55|2.26">121～330 度（夏月每度 2.55 元）</option>
+          <option value="3.80|3.13" selected>331～500 度（夏月每度 3.80 元）</option>
+          <option value="5.14|4.24">501～700 度（夏月每度 5.14 元）</option>
+          <option value="6.44|5.27">701～1000 度（夏月每度 6.44 元）</option>
+          <option value="8.86|7.03">1001 度以上（夏月每度 8.86 元）</option>
+        </select>
+      </label>
+      <label><span>機型種類</span><select id="type"></select></label>
+      <label><span>品牌</span><select id="brand"></select></label>
+      <label class="check"><input type="checkbox" id="g1only">只看 1 級能效</label>
+    </div>
+  </section>
+
+  <section class="card" id="compareCard" style="display:none">
+    <h2>並排比較 <button id="clearCompare" type="button">清除</button></h2>
+    <div class="compare" id="compare"></div>
+    <div class="diff" id="diff"></div>
+  </section>
+
+  <section class="card">
+    <h2>適合的機型</h2>
+    <p class="summary" id="summary"></p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>比較</th><th>品牌</th><th>型號</th><th class="num">能效等級</th><th class="num">省電分數 CSPF</th>
+          <th class="num">冷房能力</th><th class="num">每年約幾度電</th><th class="num">每年約多少電費</th><th>核准日期</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="note" id="more"></p>
+  </section>
+
+  <section class="card">
+    <h2>買冷氣前先懂這三件事</h2>
+    <h3>一、坪數怎麼換算成冷氣大小</h3>
+    <p>冷氣的大小看「冷房能力」，單位是 kW，產品的能源效率標示上就有。台電的粗估方式是一般房間每坪約需要 0.52 kW，頂樓或西曬的房間每坪約 0.58 kW。例如 5 坪的一般房間大約需要 2.6 kW。買太小會一直全力運轉、不涼又耗電；買太大則容易忽冷忽熱。這只是粗估，房間隔熱、窗戶大小、室內有多少發熱的電器都會影響，安裝前最好請師傅到現場看過。</p>
+    <h3>二、能效等級和 CSPF 怎麼看</h3>
+    <p>能源效率標示分 1 到 5 級，1 級最省電。CSPF 是「冷氣季節性能因數」，可以想成冷氣的省電分數：同樣的冷房能力，CSPF 越高，用的電越少。台電的說法是 CSPF 每高 0.1，大約省 2～3% 的電。同樣是 1 級的機型，CSPF 也可能差很多，所以本站用 CSPF 由高到低排序。</p>
+    <h3>三、電費大概怎麼估</h3>
+    <p>每年耗電量大約是「冷房能力 ÷ CSPF × 一年開的總時數」。住宅電價是用越多、每度越貴的累進費率，而且 6 到 9 月的夏月單價比較高。夏天開冷氣多出來的電，會疊在你家原本的用電上面，落在用電量比較高的那幾級，所以本站請你選自己家夏天的級距來估。省電的小習慣也很有用：台電建議設定在 26～28°C 搭配電風扇，設定溫度每調高 1°C 大約省 6% 的電。</p>
+  </section>
+
+  <section class="card">
+    <h2>這些數字怎麼算的</h2>
+    <p class="note">
+      需要的冷房能力：一般房間每坪約 0.52 kW，頂樓或西曬每坪約 0.58 kW（<a href="https://www.taipower.com.tw/1136/1149/2273/3157/normalPost" target="_blank" rel="noopener">台電的估算方式</a>）。列出冷房能力在「需要值」到「需要值的 1.35 倍」之間的機型。<br>
+      每年耗電量（度）＝ 冷房能力 ÷ CSPF × 每天時數 × 30 天 × 月數。<br>
+      「能源標示年耗電量」是產品能源效率標示上會看到的數字，相當於一年用約 1,188 小時來算。這個時數是本站拿能源署登錄的機型數字反推的，抽查 3 款機型，和官方標示的誤差都在 1 度以內。<br>
+      每年電費：把每年耗電量平均分到你開冷氣的每個月，其中最多 4 個月（6 到 9 月）用夏月單價，其餘月份用同一級距的非夏月單價。單價來自<a href="https://www.taipower.com.tw/2289/2558/2705/22997/normalPost" target="_blank" rel="noopener">台電住宅用電的累進費率</a>，2026-12-19 核對。實際帳單是全家用電合起來分段計價，所以這裡的金額只是估計。<br>
+      「用 10 年」的金額是假設 10 年內電價和使用方式都不變。
+    </p>
+  </section>
+</main>
+<footer>
+  <p id="sourceLine"></p>
+  <p>本站不是政府機關，也不代表任何廠商。資料經本站整理加工，不代表經濟部能源署的立場。明顯填錯的資料（例如耗電功率單位錯誤）已排除不顯示。購買前請以產品上的能源效率標示和廠商公告為準。</p>
+  <p>品牌名稱是本站依登錄公司名稱整理的，政府資料只有公司全名，可能有誤；並排比較裡會列出登錄公司全名。<span id="contact"></span></p>
+  <p id="privacy"></p>
+</footer>
+<div id="consent">
+  本站想用 Google Analytics 統計有多少人來訪，它會在你的瀏覽器存放 Cookie。你可以選擇不同意，網站功能完全一樣。
+  <div><button type="button" id="consentYes">同意</button><button type="button" id="consentNo">不同意</button></div>
+</div>
+
+<script src="data.js"></script>
+<script src="calc.js"></script>
+<script>
+(function () {
+  // 上線設定。兩個都留空白時：不載入任何流量統計，也不顯示聯絡連結。
+  const GA_ID = '';      // Google Analytics 的評估 ID（G- 開頭）
+  const REPORT_URL = ''; // 回報錯誤的網址
+
+  const $ = (id) => document.getElementById(id);
+  const D = window.AIRCON_DATA;
+  if (!D || !Array.isArray(D.rows) || D.rows.length === 0) {
+    $('error').style.display = 'block';
+    $('error').textContent = '資料檔沒有載入成功（data.js 不存在或是空的），目前無法顯示機型。';
+    return;
+  }
+
+  // 資料超過這麼多天沒有確認過，就在頁面上提醒（正常情況每週會自動確認一次）
+  const STALE_DAYS = 45;
+  const age = Calc.daysSince(D.fetchedDate, new Date());
+  if (age > STALE_DAYS) {
+    $('stale').style.display = '';
+    $('stale').textContent = `本站的資料已經 ${age} 天沒有更新，可能不是最新的，新上市的機型可能沒有列出。`;
+  }
+
+  // 公司全名 → 常見品牌名稱（這份對照是本站自己整理的，政府資料只有公司全名）
+  const BRAND = {
+    '東元電機股份有限公司': '東元 TECO', '禾聯碩股份有限公司': '禾聯 HERAN', '台灣松下電器股份有限公司': '國際牌 Panasonic',
+    '萬士益冷氣股份有限公司': '萬士益 MAXE', '台灣博世舒適科技股份有限公司': '日立 HITACHI', '聲寶股份有限公司': '聲寶 SAMPO',
+    '臺灣格力股份有限公司': '格力 GREE', '台灣夏普股份有限公司': '夏普 SHARP', '和泰興業股份有限公司': '大金 DAIKIN',
+    '台灣三洋電機股份有限公司': '台灣三洋 SANLUX', '大同股份有限公司': '大同 TATUNG', '大同綜合訊電股份有限公司': '大同 TATUNG',
+    '台灣三菱電機股份有限公司': '三菱電機', '台灣樂金電器股份有限公司': 'LG', '台灣開利股份有限公司': '開利 Carrier',
+    '冰點空調冷氣股份有限公司': '冰點', '華菱開發股份有限公司': '華菱 HAWRIN', '上洋產業股份有限公司': '三菱重工'
+  };
+  const brandOf = (company) => BRAND[company] || company.replace(/股份有限公司|有限公司/g, '');
+
+  const MAX_SHOW = 50;
+  const MAX_COMPARE = 3;
+  const picked = [];   // 被勾選比較的型號（公司|型號）
+
+  // 下拉選單：機型種類
+  const typeSel = $('type');
+  D.types.forEach((t, i) => typeSel.add(new Option(t, String(i))));
+  typeSel.add(new Option('全部種類', 'all'));
+  const defType = D.types.indexOf('一對一分離式');
+  typeSel.value = defType >= 0 ? String(defType) : 'all';
+
+  // 下拉選單：品牌（依機型數量排序）
+  const brandCount = {};
+  D.rows.forEach((r) => { const b = brandOf(r[0]); brandCount[b] = (brandCount[b] || 0) + 1; });
+  const brandSel = $('brand');
+  brandSel.add(new Option('全部品牌', 'all'));
+  Object.keys(brandCount).sort((a, b) => brandCount[b] - brandCount[a]).forEach((b) => brandSel.add(new Option(b, b)));
+
+  const fmt = (n) => Math.round(n).toLocaleString('zh-TW');
+  const keyOf = (r) => r[0] + '|' + r[1];
+
+  function inputs() {
+    const [summerPrice, otherPrice] = $('price').value.split('|').map(Number);
+    return {
+      ping: Number($('ping').value), hot: $('hot').checked, hours: Number($('hours').value),
+      months: Number($('months').value), summerPrice, otherPrice,
+      type: $('type').value, brand: $('brand').value, g1only: $('g1only').checked
+    };
+  }
+
+  // 一款機型依使用者條件算出的每年度數和電費
+  function yearly(r, v) {
+    const kwh = Calc.yearlyKwh(r[4], r[2], v.hours, v.months);
+    return { kwh, cost: Calc.seasonCost(kwh, v.months, v.summerPrice, v.otherPrice) };
+  }
+
+  // label：手機版把每一列排成卡片時，顯示在數值前面的欄位名稱
+  function cell(tr, label, text, cls) {
+    const td = document.createElement('td');
+    td.textContent = text;
+    td.dataset.label = label;
+    if (cls) td.className = cls;
+    tr.appendChild(td);
+    return td;
+  }
+
+  function render() {
+    const v = inputs();
+    const tbody = $('rows');
+    tbody.textContent = '';
+    if (!(v.ping > 0) || !(v.hours > 0 && v.hours <= 24) || !(v.months > 0 && v.months <= 12)) {
+      $('summary').textContent = '請把坪數、每天時數（最多 24）、月數（最多 12）都填上大於 0 的數字。';
+      $('more').textContent = '';
+      renderCompare(v);
+      return;
+    }
+    const need = Calc.neededKw(v.ping, v.hot);
+    const list = D.rows.filter((r) =>
+      r[4] >= need && r[4] <= need * 1.35 &&
+      (v.type === 'all' || r[6] === Number(v.type)) &&
+      (v.brand === 'all' || brandOf(r[0]) === v.brand) &&
+      (!v.g1only || r[3] === 1)
+    ).sort((a, b) => b[2] - a[2]);
+
+    $('summary').innerHTML = '';
+    $('summary').append(
+      `${v.ping} 坪${v.hot ? '（頂樓或西曬）' : ''}大約需要 `,
+      Object.assign(document.createElement('b'), { textContent: need.toFixed(1) + ' kW' }),
+      ` 的冷房能力。符合條件的機型有 ${list.length.toLocaleString('zh-TW')} 款，依省電分數由高到低排列。`
+    );
+
+    list.slice(0, MAX_SHOW).forEach((r) => {
+      const y = yearly(r, v);
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = picked.includes(keyOf(r));
+      cb.setAttribute('aria-label', '加入比較 ' + r[1]);
+      cb.addEventListener('change', () => togglePick(r, cb));
+      td.appendChild(cb);
+      td.dataset.label = '加入比較';
+      tr.appendChild(td);
+      cell(tr, '品牌', brandOf(r[0]));
+      cell(tr, '型號', r[1]);
+      cell(tr, '能效等級', r[3] + ' 級', 'num' + (r[3] === 1 ? ' g1' : ''));
+      cell(tr, '省電分數 CSPF', r[2].toFixed(2), 'num');
+      cell(tr, '冷房能力', r[4].toFixed(1) + ' kW', 'num');
+      cell(tr, '每年約幾度電', fmt(y.kwh) + ' 度', 'num');
+      cell(tr, '每年約多少電費', fmt(y.cost) + ' 元', 'num');
+      cell(tr, '核准日期', r[7]);
+      tbody.appendChild(tr);
+    });
+    $('more').textContent = list.length > MAX_SHOW
+      ? `只顯示前 ${MAX_SHOW} 款。用品牌或「只看 1 級」可以縮小範圍。`
+      : (list.length === 0 ? '沒有符合的機型，試試調整坪數、機型種類或品牌。' : '');
+    renderCompare(v);
+  }
+
+  function togglePick(r, cb) {
+    const k = keyOf(r);
+    const i = picked.indexOf(k);
+    if (i >= 0) picked.splice(i, 1);
+    else if (picked.length >= MAX_COMPARE) { cb.checked = false; alert(`最多同時比較 ${MAX_COMPARE} 款。`); return; }
+    else picked.push(k);
+    renderCompare(inputs());
+  }
+
+  function renderCompare(v) {
+    const card = $('compareCard');
+    const items = picked.map((k) => D.rows.find((r) => keyOf(r) === k));
+    if (items.length === 0 || !(v.hours > 0 && v.hours <= 24) || !(v.months > 0 && v.months <= 12)) { card.style.display = 'none'; return; }
+    card.style.display = '';
+    const box = $('compare');
+    box.textContent = '';
+    const costs = items.map((r) => yearly(r, v).cost);
+    items.forEach((r, i) => {
+      const div = document.createElement('div');
+      div.className = 'item';
+      const h = document.createElement('h3');
+      h.textContent = brandOf(r[0]) + ' ' + r[1];
+      const dl = document.createElement('dl');
+      [['登錄公司', r[0]], ['能效等級', r[3] + ' 級'], ['省電分數 CSPF', r[2].toFixed(2)], ['冷房能力', r[4].toFixed(1) + ' kW'],
+       ['機型種類', D.types[r[6]]], ['能源標示年耗電量', fmt(Calc.labelKwh(r[4], r[2])) + ' 度'], ['每年約電費', fmt(costs[i]) + ' 元'], ['用 10 年約電費', fmt(costs[i] * 10) + ' 元']]
+        .forEach(([a, b]) => {
+          dl.appendChild(Object.assign(document.createElement('dt'), { textContent: a }));
+          dl.appendChild(Object.assign(document.createElement('dd'), { textContent: b }));
+        });
+      div.append(h, dl);
+      box.appendChild(div);
+    });
+    const diff = $('diff');
+    if (items.length >= 2) {
+      const lo = Math.min(...costs), hi = Math.max(...costs);
+      diff.textContent = `最省和最耗電的這兩款，每年電費差約 ${fmt(hi - lo)} 元，用 10 年差約 ${fmt((hi - lo) * 10)} 元（假設電價和用法都不變）。`;
+    } else diff.textContent = '再勾選一款就能看出電費差多少。';
+  }
+
+  $('clearCompare').addEventListener('click', () => { picked.length = 0; render(); });
+  ['ping', 'hot', 'hours', 'months', 'price', 'type', 'brand', 'g1only'].forEach((id) => $(id).addEventListener('input', render));
+
+  // 政府資料開放授權條款要求的「顯名聲明」
+  const link = (href, text) => Object.assign(document.createElement('a'), { href, textContent: text, target: '_blank', rel: 'noopener' });
+  $('sourceLine').append(
+    `資料來源：經濟部能源署 ${D.fetchedDate.slice(0, 4)}「`, link(D.sourceUrl, '無風管空氣調節機能源效率分級標示登錄資訊'),
+    `」（${D.fetchedDate} 版）。此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。政府資料開放授權條款：`,
+    link('https://data.gov.tw/license', 'https://data.gov.tw/license'),
+    `。本站共收錄 ${D.rows.length.toLocaleString('zh-TW')} 款機型。`
+  );
+  if (REPORT_URL) $('contact').append('發現錯誤請到', link(REPORT_URL, '這裡回報'), '。');
+
+  render();
+
+  // 流量統計：有設定 GA 而且訪客按了同意才載入
+  function loadGa() {
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID);
+  }
+  if (!GA_ID) {
+    $('privacy').textContent = '隱私：本站不使用 Cookie，沒有流量統計，也不蒐集任何個人資料。你輸入的坪數和習慣只在你自己的瀏覽器裡計算，不會傳出去。';
+  } else {
+    $('privacy').textContent = '隱私：你輸入的坪數和習慣只在你自己的瀏覽器裡計算，不會傳出去。本站在你同意後才會用 Google Analytics 統計來訪人數，它會使用 Cookie；不同意也能正常使用。';
+    // 瀏覽器擋掉儲存功能時 localStorage 會出錯；這段放在 render() 之後，出錯也不影響試算工具。
+    const choice = localStorage.getItem('gaConsent');
+    if (choice === 'yes') loadGa();
+    if (choice === 'yes' || choice === 'no') {
+      const reset = Object.assign(document.createElement('button'), { type: 'button', textContent: '重新選擇要不要統計' });
+      reset.addEventListener('click', () => { localStorage.removeItem('gaConsent'); location.reload(); });
+      $('privacy').append(' ', reset);
+    } else {
+      $('consent').style.display = 'block';
+      $('consentYes').addEventListener('click', () => { $('consent').style.display = 'none'; localStorage.setItem('gaConsent', 'yes'); loadGa(); });
+      $('consentNo').addEventListener('click', () => { $('consent').style.display = 'none'; localStorage.setItem('gaConsent', 'no'); });
+    }
+  }
+})();
+</script>
+</body>
+</html>

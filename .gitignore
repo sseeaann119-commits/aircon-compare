@@ -1,0 +1,5 @@
+# 不放上網的東西：工作紀錄、本機工具設定、更新時的暫存檔
+專案紀錄.md
+.claude/
+data/update_log.txt
+data/raw_aircon_prev.csv
